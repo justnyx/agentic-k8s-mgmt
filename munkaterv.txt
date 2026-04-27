@@ -1,0 +1,23 @@
+Hallgató neve:         Bakonyi-Nemes Attila	
+Neptun kódja:          EZFTOL
+Email címe:            Bakonyi-Nemes.attila@edu.bme.hu
+Konzulens(ek) neve:    Sonkoly Balázs, Fodor Balázs
+Önlab tantárgy kódja:  VITMML10 
+Tanév/félév:           2025/2026. 2. félév
+
+Feladat/téma címe: Agentic AI-based Kubernetes Management
+
+Tervezett munkafázisok a félév során:
+1-2. oktatási hét:
+	Pontos téma kiválasztása, részletek megbeszélése, végcél kitalálása.
+3-4. oktatási hét:
+	Irodalomkutatás: AI agent keretrendszerek, Kubernetes Python Client, MCP szerverek. 
+	Környezet előkészítése.
+5-7. oktatási hét:
+	Tervezés: AI agent működése, Proof of Concept létrehozása
+8-11. oktatási hét:
+	Implementáció: Agentic workflow létrehozása, MCP szerver elkészítése, integrálás Kubernetesbe, rendszer tesztelése
+12. oktatási hét:
+	Írásbeli beszámoló befejezése, konzulesnek elküldése értékelésre
+13-14. oktatási hét:
+	Írásbeli beszámoló véglegesítése. Felkészülés a szóbeli beszámolóra.
