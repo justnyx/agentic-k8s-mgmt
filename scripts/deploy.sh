@@ -5,6 +5,7 @@ set -euo pipefail
 # ────────────────────────────────── config ───────────────────────────────────
 CLUSTER_NAME="onlab"
 APP_IMAGE="onlab-app:dev"
+AGENT_IMAGE="onlab-agent:dev"
 APP_NAMESPACE="onlab"
 MONITORING_NAMESPACE="monitoring"
 HELM_RELEASE="kube-prometheus-stack"
@@ -131,6 +132,20 @@ build_and_load_image() {
     ok "Image loaded into cluster"
 }
 
+# ───────────────────── step 3b: build + load agent image ─────────────────────
+build_and_load_agent_image() {
+    log "Building Docker image '${AGENT_IMAGE}'..."
+    docker build \
+        --tag "${AGENT_IMAGE}" \
+        --file "${PROJECT_ROOT}/Dockerfile.agent" \
+        "${PROJECT_ROOT}"
+    ok "Agent image built"
+
+    log "Loading agent image into kind cluster '${CLUSTER_NAME}'..."
+    kind load docker-image "${AGENT_IMAGE}" --name "${CLUSTER_NAME}"
+    ok "Agent image loaded into cluster"
+}
+
 # ──────────────────────────── step 4: apply manifests ────────────────────────
 apply_manifests() {
     log "Applying Kubernetes manifests..."
@@ -148,6 +163,37 @@ apply_manifests() {
 
     kubectl apply -f "${PROJECT_ROOT}/k8s/servicemonitor.yaml"
     ok "ServiceMonitor applied"
+}
+
+# ─────────────────────────── step 5: deploy agent ────────────────────────────
+apply_agent_manifests() {
+    log "Applying agent RBAC..."
+    kubectl apply -f "${PROJECT_ROOT}/k8s/agent-rbac.yaml"
+    ok "Agent RBAC applied"
+
+    # Create/update the Gemini API key Secret from the local .env file
+    local env_file="${PROJECT_ROOT}/agent/.env"
+    if [[ -f "${env_file}" ]]; then
+        local api_key
+        api_key=$(grep -E '^GEMINI_API_KEY=' "${env_file}" | cut -d= -f2- | tr -d '"'"'"'\n')
+        if [[ -n "${api_key}" ]]; then
+            kubectl create secret generic gemini-api-key \
+                --namespace "${APP_NAMESPACE}" \
+                --from-literal=GEMINI_API_KEY="${api_key}" \
+                --dry-run=client -o yaml | kubectl apply -f -
+            ok "Gemini API key secret applied"
+        else
+            warn "GEMINI_API_KEY not found in ${env_file} — applying placeholder secret"
+            kubectl apply -f "${PROJECT_ROOT}/k8s/agent-secret.yaml"
+        fi
+    else
+        warn "${env_file} not found — applying placeholder secret (edit k8s/agent-secret.yaml manually)"
+        kubectl apply -f "${PROJECT_ROOT}/k8s/agent-secret.yaml"
+    fi
+
+    log "Applying agent CronJob..."
+    kubectl apply -f "${PROJECT_ROOT}/k8s/agent-cronjob.yaml"
+    ok "Agent CronJob applied (schedule: every 2 minutes)"
 }
 
 # ──────────────────────────────────── main ───────────────────────────────────
@@ -187,7 +233,9 @@ main() {
     create_cluster
     install_monitoring_stack
     build_and_load_image
+    build_and_load_agent_image
     apply_manifests
+    apply_agent_manifests
     print_summary
 }
 

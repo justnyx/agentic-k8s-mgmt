@@ -1,0 +1,46 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scaling-agent
+  namespace: onlab
+  labels:
+    app: scaling-agent
+spec:
+  # Run every 2 minutes
+  schedule: "*/2 * * * *"
+  # Keep the last 3 successful / 1 failed job for log inspection
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  # If a previous run is still going when the next tick fires, skip it
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      # Give the agent up to 90 s to finish before Kubernetes kills the pod
+      activeDeadlineSeconds: 90
+      # Do not retry on failure (bad API key, network issue, etc.)
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            app: scaling-agent
+        spec:
+          serviceAccountName: scaling-agent
+          restartPolicy: Never
+          containers:
+            - name: scaling-agent
+              image: onlab-agent:dev
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: GEMINI_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: gemini-api-key
+                      key: GEMINI_API_KEY
+              resources:
+                requests:
+                  cpu: "100m"
+                  memory: "128Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "256Mi"

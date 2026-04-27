@@ -2,7 +2,7 @@ import json
 from google import genai
 from google.genai import types
 from agent.tools.loki import query_loki, get_request_rate
-from agent.tools.kubernetes import get_current_replicas, scale_deployment
+from agent.tools.k8s import get_current_replicas, scale_deployment
 
 MODEL = "gemini-2.5-flash"
 

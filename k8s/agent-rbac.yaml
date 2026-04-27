@@ -1,0 +1,35 @@
+---
+# ServiceAccount the CronJob pods will run as
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: scaling-agent
+  namespace: onlab
+
+---
+# ClusterRole: read deployments cluster-wide, scale deployments in 'onlab'
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: scaling-agent
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments/scale"]
+    verbs: ["get", "patch", "update"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: scaling-agent
+subjects:
+  - kind: ServiceAccount
+    name: scaling-agent
+    namespace: onlab
+roleRef:
+  kind: ClusterRole
+  name: scaling-agent
+  apiGroup: rbac.authorization.k8s.io
