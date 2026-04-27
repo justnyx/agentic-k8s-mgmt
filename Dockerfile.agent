@@ -10,4 +10,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY agent/ ./agent/
 
 # Entrypoint: run once per CronJob invocation
-ENTRYPOINT ["python", "-m", "agent"]
+ENTRYPOINT ["python", "-m", "agent.agent"]
